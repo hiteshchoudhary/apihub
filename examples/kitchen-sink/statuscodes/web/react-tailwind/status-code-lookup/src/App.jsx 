@@ -1,0 +1,89 @@
+import { useState } from 'react'
+
+const statusCodes = {
+  200: { title: 'OK', category: 'Success', description: 'The request succeeded.' },
+  201: { title: 'Created', category: 'Success', description: 'The request succeeded and a new resource was created.' },
+  204: { title: 'No Content', category: 'Success', description: 'The request succeeded but there is no content to return.' },
+  301: { title: 'Moved Permanently', category: 'Redirection', description: 'The resource has been permanently moved to a new URL.' },
+  400: { title: 'Bad Request', category: 'Client Error', description: 'The server cannot process the request due to client error.' },
+  401: { title: 'Unauthorized', category: 'Client Error', description: 'Authentication is required to access the resource.' },
+  403: { title: 'Forbidden', category: 'Client Error', description: 'The server understood the request but refuses to authorize it.' },
+  404: { title: 'Not Found', category: 'Client Error', description: 'The requested resource could not be found.' },
+  500: { title: 'Internal Server Error', category: 'Server Error', description: 'The server encountered an unexpected condition.' },
+}
+
+export default function App() {
+  const [code, setCode] = useState('')
+  const [result, setResult] = useState(null)
+  const [error, setError] = useState('')
+
+  const lookup = (value) => {
+    const num = String(value).trim()
+    if (!num) return
+    setCode(num)
+    if (statusCodes[num]) {
+      setResult(statusCodes[num])
+      setError('')
+    } else {
+      setResult(null)
+      setError(`Status code ${num} not found in the local list.`)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 p-6">
+      <div className="mx-auto max-w-2xl">
+        <h1 className="mb-2 text-3xl font-bold text-slate-900">Status Code Lookup</h1>
+        <p className="mb-6 text-slate-600">Enter an HTTP status code to see its meaning and usage.</p>
+
+        <div className="flex gap-2">
+          <input
+            type="number"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && lookup(code)}
+            placeholder="e.g. 200, 404, 500"
+            className="w-full rounded-lg border border-slate-300 px-4 py-2 focus:border-blue-500 focus:outline-none"
+          />
+          <button
+            onClick={() => lookup(code)}
+            className="rounded-lg bg-blue-600 px-5 py-2 font-medium text-white hover:bg-blue-700"
+          >
+            Search
+          </button>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          {[200, 201, 400, 401, 403, 404, 500].map((c) => (
+            <button
+              key={c}
+              onClick={() => lookup(c)}
+              className="rounded-full border border-slate-300 bg-white px-3 py-1 text-sm text-slate-700 hover:bg-slate-100"
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+
+        {error && (
+          <div className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
+            {error}
+          </div>
+        )}
+
+        {result && (
+          <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="mb-2 flex items-center gap-3">
+              <span className="text-3xl font-bold text-blue-600">{code}</span>
+              <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700">
+                {result.category}
+              </span>
+            </div>
+            <h2 className="text-xl font-semibold text-slate-900">{result.title}</h2>
+            <p className="mt-2 text-slate-600">{result.description}</p>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
